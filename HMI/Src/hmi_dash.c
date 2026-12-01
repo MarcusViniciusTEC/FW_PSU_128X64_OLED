@@ -6,6 +6,7 @@
 #include "amperimeter.h"
 #include "fonts.h"
 #include <stdio.h>
+#include "main.h"
 #include "stm32f1xx_hal.h"
 #include "voltmeter.h"
 
@@ -195,7 +196,9 @@ void hmi_dash_button(btn_event_data_t btn_data)
         case BT_UP_ID:
         break;
         case BT_DOWN_ID:
+        HAL_GPIO_WritePin(LED_USER_GPIO_Port, LED_USER_Pin, 1);
         break;
+        
         case BT_LEFT_ID:
         break;
         case BT_RIGHT_ID:
