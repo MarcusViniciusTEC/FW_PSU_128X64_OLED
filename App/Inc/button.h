@@ -12,7 +12,8 @@ typedef enum
     BT_DOWN_ID,
     BT_LEFT_ID,
     BT_RIGHT_ID ,
-    BT_OUT_ENABLE_ID
+    BT_OUT_ENABLE_ID,
+    BT_CC_CV_ID
 
 }btn_event_id_types_t;
 

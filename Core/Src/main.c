@@ -23,11 +23,14 @@
 /* USER CODE BEGIN Includes */
 #include "ST7735.h"
 #include "amperimeter.h"
+#include "app.h"
 #include "fonts.h"
 #include "GFX_FUNCTIONS.h"
 #include "hmi_dash.h"
 #include "adc.h"
 #include "voltmeter.h"
+#include "button.h"
+#include "app.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -50,6 +53,8 @@ ADC_HandleTypeDef hadc1;
 
 SPI_HandleTypeDef hspi1;
 
+TIM_HandleTypeDef htim4;
+
 /* USER CODE BEGIN PV */
 
 /* USER CODE END PV */
@@ -59,6 +64,7 @@ void SystemClock_Config(void);
 static void MX_GPIO_Init(void);
 static void MX_SPI1_Init(void);
 static void MX_ADC1_Init(void);
+static void MX_TIM4_Init(void);
 /* USER CODE BEGIN PFP */
 
 /* USER CODE END PFP */
@@ -66,136 +72,6 @@ static void MX_ADC1_Init(void);
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
 
-
-void display_test(void)
-{
-    uint16_t bg      = color565(9, 15, 23);
-    uint16_t panel   = color565(28, 41, 56);
-    uint16_t set_bg  = color565(21, 35, 45);
-    uint16_t gray    = color565(152, 169, 184);
-    uint16_t voltage = color565(67, 232, 187);
-    uint16_t current = color565(101, 200, 255);
-    uint16_t temp    = color565(243, 188, 114);
-    uint16_t on      = color565(48, 217, 154);
-    uint16_t line    = color565(52, 67, 84);
-
-    //======================================================//
-    // BACKGROUND
-    //======================================================//
-
-    ST7735_FillRectangle(0, 0, 160, 128, bg);
-
-    //======================================================//
-    // HEADER
-    //======================================================//
-
-    ST7735_FillRectangle(0, 0, 160, 15, panel);
-
-    ST7735_WriteString(5, 2, "DC PSU",
-                       Font_7x10, WHITE, panel);
-
-    ST7735_WriteString(67, 2, "CV",
-                       Font_7x10, on, panel);
-
-    ST7735_FillRectangle(94, 1, 64, 13, on);
-
-    ST7735_FillRectangle(99, 5, 4, 4, BLACK);
-
-    ST7735_WriteString(110, 2, "OUT ON",
-                       Font_7x10, BLACK, on);
-
-    //======================================================//
-    // VOLTAGE
-    //======================================================//
-
-    ST7735_WriteString(6, 15, "VOLTAGE",
-                       Font_7x10, gray, bg);
-
-    ST7735_WriteString(6, 25, "024.80",
-                       Font_16x26, voltage, bg);
-
-    ST7735_WriteString(130, 33, "V",
-                       Font_11x18, voltage, bg);
-
-    // Voltage setpoint
-
-    ST7735_FillRectangle(6, 51, 148, 10, set_bg);
-
-    ST7735_WriteString(10, 51, "SET",
-                       Font_7x10, gray, set_bg);
-
-    ST7735_WriteString(94, 51, "024.80 V",
-                       Font_7x10, WHITE, set_bg);
-
-    //======================================================//
-    // CURRENT
-    //======================================================//
-
-    ST7735_WriteString(6, 61, "CURRENT",
-                       Font_7x10, gray, bg);
-
-    ST7735_WriteString(6, 71, "0.850",
-                       Font_16x26, current, bg);
-
-    ST7735_WriteString(130, 79, "A",
-                       Font_11x18, current, bg);
-
-    // Current setpoint
-
-    ST7735_FillRectangle(6, 97, 148, 10, set_bg);
-
-    ST7735_WriteString(10, 97, "SET",
-                       Font_7x10, gray, set_bg);
-
-    ST7735_WriteString(101, 97, "1.000 A",
-                       Font_7x10, WHITE, set_bg);
-
-    //======================================================//
-    // MONITORING PANEL
-    //======================================================//
-
-    ST7735_FillRectangle(0, 107, 160, 21, panel);
-
-    ST7735_FillRectangle(44, 109, 1, 17, line);
-    ST7735_FillRectangle(84, 109, 1, 17, line);
-    ST7735_FillRectangle(124, 109, 1, 17, line);
-
-    // MOSFET
-
-    ST7735_WriteString(1, 107, "MOSFET",
-                       Font_7x10, gray, panel);
-
-    ST7735_WriteString(8, 117, "42 C",
-                       Font_7x10, temp, panel);
-
-    // DIODO
-
-    ST7735_WriteString(47, 107, "DIODO",
-                       Font_7x10, gray, panel);
-
-    ST7735_WriteString(50, 117, "38 C",
-                       Font_7x10, temp, panel);
-
-    // TRANSFORMADOR
-
-    ST7735_WriteString(87, 107, "TRAFO",
-                       Font_7x10, gray, panel);
-
-    ST7735_WriteString(90, 117, "45 C",
-                       Font_7x10, temp, panel);
-
-    // PWM
-
-    ST7735_WriteString(132, 107, "PWM",
-                       Font_7x10, gray, panel);
-
-    ST7735_WriteString(132, 117, "32%",
-                       Font_7x10, WHITE, panel);
-
-                       
-ST7735_WriteString(101, 51, "2",
-                   Font_7x10, bg, voltage);
-}
 
 /* USER CODE END 0 */
 
@@ -230,15 +106,17 @@ int main(void)
   MX_GPIO_Init();
   MX_SPI1_Init();
   MX_ADC1_Init();
+  MX_TIM4_Init();
   /* USER CODE BEGIN 2 */
-
   adc_init();
-
+  
   ST7735_Init(1);
 
   voltmeter_init();
   amperimeter_init();
   hmi_dash_init();
+  buttons_init();
+  app_init();
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -252,6 +130,8 @@ int main(void)
     voltmeter_update();
     amperimeter_update();
     hmi_dash_update();
+    buttons_update();
+    app_update();
   }
   /* USER CODE END 3 */
 }
@@ -388,6 +268,59 @@ static void MX_SPI1_Init(void)
 }
 
 /**
+  * @brief TIM4 Initialization Function
+  * @param None
+  * @retval None
+  */
+static void MX_TIM4_Init(void)
+{
+
+  /* USER CODE BEGIN TIM4_Init 0 */
+
+  /* USER CODE END TIM4_Init 0 */
+
+  TIM_MasterConfigTypeDef sMasterConfig = {0};
+  TIM_OC_InitTypeDef sConfigOC = {0};
+
+  /* USER CODE BEGIN TIM4_Init 1 */
+
+  /* USER CODE END TIM4_Init 1 */
+  htim4.Instance = TIM4;
+  htim4.Init.Prescaler = 0;
+  htim4.Init.CounterMode = TIM_COUNTERMODE_UP;
+  htim4.Init.Period = 8191;
+  htim4.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
+  htim4.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_DISABLE;
+  if (HAL_TIM_PWM_Init(&htim4) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  sMasterConfig.MasterOutputTrigger = TIM_TRGO_RESET;
+  sMasterConfig.MasterSlaveMode = TIM_MASTERSLAVEMODE_DISABLE;
+  if (HAL_TIMEx_MasterConfigSynchronization(&htim4, &sMasterConfig) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  sConfigOC.OCMode = TIM_OCMODE_PWM1;
+  sConfigOC.Pulse = 0;
+  sConfigOC.OCPolarity = TIM_OCPOLARITY_HIGH;
+  sConfigOC.OCFastMode = TIM_OCFAST_DISABLE;
+  if (HAL_TIM_PWM_ConfigChannel(&htim4, &sConfigOC, TIM_CHANNEL_1) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  if (HAL_TIM_PWM_ConfigChannel(&htim4, &sConfigOC, TIM_CHANNEL_2) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  /* USER CODE BEGIN TIM4_Init 2 */
+
+  /* USER CODE END TIM4_Init 2 */
+  HAL_TIM_MspPostInit(&htim4);
+
+}
+
+/**
   * @brief GPIO Initialization Function
   * @param None
   * @retval None
@@ -406,7 +339,11 @@ static void MX_GPIO_Init(void)
   __HAL_RCC_GPIOB_CLK_ENABLE();
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOB, LED_USER_Pin|RST_Pin|DC_Pin|CS_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(GPIOB, LED_FAULT_Pin|LED_USER_Pin|RST_Pin|DC_Pin
+                          |CS_Pin|RELAY_OUT_ENABLE_Pin, GPIO_PIN_RESET);
+
+  /*Configure GPIO pin Output Level */
+  HAL_GPIO_WritePin(LED_OUT_GPIO_Port, LED_OUT_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pin : BT_RIGHT_Pin */
   GPIO_InitStruct.Pin = BT_RIGHT_Pin;
@@ -420,18 +357,27 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Pull = GPIO_PULLUP;
   HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
-  /*Configure GPIO pins : LED_USER_Pin RST_Pin DC_Pin CS_Pin */
-  GPIO_InitStruct.Pin = LED_USER_Pin|RST_Pin|DC_Pin|CS_Pin;
+  /*Configure GPIO pins : LED_FAULT_Pin LED_USER_Pin RST_Pin DC_Pin
+                           CS_Pin RELAY_OUT_ENABLE_Pin */
+  GPIO_InitStruct.Pin = LED_FAULT_Pin|LED_USER_Pin|RST_Pin|DC_Pin
+                          |CS_Pin|RELAY_OUT_ENABLE_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
 
-  /*Configure GPIO pin : BT_OUT_ENABLE_Pin */
-  GPIO_InitStruct.Pin = BT_OUT_ENABLE_Pin;
+  /*Configure GPIO pins : BT_CC_CV_Pin BT_OUT_ENABLE_Pin */
+  GPIO_InitStruct.Pin = BT_CC_CV_Pin|BT_OUT_ENABLE_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
   GPIO_InitStruct.Pull = GPIO_PULLUP;
-  HAL_GPIO_Init(BT_OUT_ENABLE_GPIO_Port, &GPIO_InitStruct);
+  HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+
+  /*Configure GPIO pin : LED_OUT_Pin */
+  GPIO_InitStruct.Pin = LED_OUT_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(LED_OUT_GPIO_Port, &GPIO_InitStruct);
 
   /* USER CODE BEGIN MX_GPIO_Init_2 */
 

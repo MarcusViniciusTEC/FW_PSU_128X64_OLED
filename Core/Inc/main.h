@@ -49,6 +49,8 @@ extern "C" {
 
 /* USER CODE END EM */
 
+void HAL_TIM_MspPostInit(TIM_HandleTypeDef *htim);
+
 /* Exported functions prototypes ---------------------------------------------*/
 void Error_Handler(void);
 
@@ -61,10 +63,16 @@ void Error_Handler(void);
 #define BT_RIGHT_GPIO_Port GPIOC
 #define BT_DOWN_Pin GPIO_PIN_6
 #define BT_DOWN_GPIO_Port GPIOA
+#define LED_FAULT_Pin GPIO_PIN_0
+#define LED_FAULT_GPIO_Port GPIOB
+#define BT_CC_CV_Pin GPIO_PIN_1
+#define BT_CC_CV_GPIO_Port GPIOB
 #define LED_USER_Pin GPIO_PIN_11
 #define LED_USER_GPIO_Port GPIOB
 #define BT_OUT_ENABLE_Pin GPIO_PIN_12
 #define BT_OUT_ENABLE_GPIO_Port GPIOB
+#define LED_OUT_Pin GPIO_PIN_8
+#define LED_OUT_GPIO_Port GPIOA
 #define BT_LEFT_Pin GPIO_PIN_9
 #define BT_LEFT_GPIO_Port GPIOA
 #define BT_UP_Pin GPIO_PIN_15
@@ -75,6 +83,12 @@ void Error_Handler(void);
 #define DC_GPIO_Port GPIOB
 #define CS_Pin GPIO_PIN_5
 #define CS_GPIO_Port GPIOB
+#define PWM_V_Pin GPIO_PIN_6
+#define PWM_V_GPIO_Port GPIOB
+#define PWM_I_Pin GPIO_PIN_7
+#define PWM_I_GPIO_Port GPIOB
+#define RELAY_OUT_ENABLE_Pin GPIO_PIN_8
+#define RELAY_OUT_ENABLE_GPIO_Port GPIOB
 
 /* USER CODE BEGIN Private defines */
 

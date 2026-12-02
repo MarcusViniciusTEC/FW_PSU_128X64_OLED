@@ -54,6 +54,8 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     App/Src/voltmeter.c
     App/Src/amperimeter.c
     App/Src/button.c
+    App/Src/app.c
+    App/Src/dac.c
 )
 
 # Add include paths

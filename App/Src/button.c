@@ -92,6 +92,17 @@ static btn_data_t btn_data_vector[] =
         BUTTON_RELEASE ,
         0,
         button_event_data     
+    },
+    {
+        {
+            BT_CC_CV_GPIO_Port,
+            BT_CC_CV_Pin
+        },
+        BT_CC_CV_ID,
+        BUTTON_RELEASE,
+        BUTTON_RELEASE ,
+        0,
+        button_event_data     
     }
 };
 
@@ -166,7 +177,7 @@ void buttons_init(void)
 
 void buttons_update(void)
 {
-    for(uint8_t index = 0; index < 5; index ++)
+    for(uint8_t index = 0; index < 6; index ++)
     {
         button_scan_event(&btn_data_vector[index]);      
     }
